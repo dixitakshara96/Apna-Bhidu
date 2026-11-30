@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
@@ -20,7 +20,19 @@ def login(request):
     return HttpResponse("this is for login")
 
 def signup(request):
-    return HttpResponse('this is for signup')
+    if request.method == "POST":
+        form = SignupForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            # return redirect(get_details(user.id))
+            # dusre page pe redirect karana hai
+            return HttpResponse("Signup Successfully")
+
+
+    else: 
+        form = SignupForm()
+        return HttpResponse("Oops mistake!!!!")
 
 def logout(request):
     return HttpResponse("this is for logout")
