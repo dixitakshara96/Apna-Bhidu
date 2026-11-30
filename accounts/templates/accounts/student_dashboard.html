@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Student Dashboard</h1>
+
+<!--
+    Expected view context:
+      complaints: complaints belonging only to the logged-in student.
+    The view should identify the student from the session, query
+    Complaint.objects.filter(student=student), and render this template.
+    A complaint link uses the existing complaints URL so the detail page can
+    be opened without duplicating complaint-detail markup here.
+-->
+<p><a href="{% url 'create_complaint' %}">Submit a new complaint</a></p>
+
+{% for complaint in complaints %}
+    <article>
+        <h2>
+            <a href="{% url 'complaint_details' complaint.pk %}">
+                {{ complaint.title }}
+            </a>
+        </h2>
+        <p>Category: {{ complaint.category }}</p>
+        <p>Status: {{ complaint.get_status_display }}</p>
+        <p>Created: {{ complaint.created_at }}</p>
+    </article>
+{% empty %}
+    <p>You have not submitted any complaints yet.</p>
+{% endfor %}
+{% endblock %}

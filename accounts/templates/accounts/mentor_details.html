@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Complaint Details for Mentor</h1>
+
+<!--
+    Expected context when a mentor opens one complaint:
+      student, complaint, status_choices
+    The mentor detail view should check that the student is assigned to the
+    logged-in mentor. Only the status field should be editable.
+
+    The current mentor URL accepts PUT and returns JSON, so a normal HTML
+    form cannot submit to it directly. Add a small POST form view that calls
+    the same update logic and redirects to `mentor_details` after saving, or
+    submit this form with fetch(..., {method: 'PUT'}) and refresh on success.
+-->
+<h2>{{ complaint.title }}</h2>
+<p>Student: {{ student.stud_name }}</p>
+<p>Description: {{ complaint.description }}</p>
+<p>Category: {{ complaint.category }}</p>
+<p>Current status: {{ complaint.status }}</p>
+
+<form method="post" action="#change-status">
+    {% csrf_token %}
+    <label for="status">Change status</label>
+    <select id="status" name="status" required>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if value == complaint.status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Save status</button>
+</form>
+{% endblock %}

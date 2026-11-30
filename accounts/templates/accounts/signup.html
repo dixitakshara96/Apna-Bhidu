@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Create an account</h1>
+
+<!--
+    The signup view should pass a SignupForm as `form` for GET and invalid
+    POST requests. After saving a valid form, redirect to the named `login`
+    route so the user can authenticate normally.
+-->
+<form method="post" action="{% url 'signup' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Sign up</button>
+</form>
+
+<p><a href="{% url 'login' %}">Already have an account?</a></p>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<!--
+    The dashboard view should read request.session['role'] and redirect to
+    the matching role dashboard. Example:
+      student -> student_dashboard
+      mentor  -> mentor_dashboard
+      admin   -> admin_dashboard
+    Do not trust a role supplied by a form for authorization; verify the
+    logged-in user and ownership in every dashboard view as well.
+-->
+<p>Choose your dashboard:</p>
+<ul>
+    <li><a href="#">Student dashboard</a></li>
+    <li><a href="#">Mentor dashboard</a></li>
+    <li><a href="#">Admin dashboard</a></li>
+</ul>
+{% endblock %}

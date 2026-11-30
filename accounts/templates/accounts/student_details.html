@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Student Complaint Details</h1>
+
+<!--
+    This template matches the accounts `student/<int:pk>/` view.
+    If that view is changed from JsonResponse to render(), pass `complaints`
+    as a queryset/list and pass `student` when the student's name is needed.
+    The view should verify that the session student owns this page before
+    returning it, then render this template rather than exposing another
+    student's complaints.
+-->
+<p><a href="{% url 'complaint_list' %}">Back to complaints</a></p>
+
+{% for complaint in complaints %}
+    <article>
+        <h2><a href="{% url 'complaint_details' complaint.id %}">{{ complaint.title }}</a></h2>
+        <p>{{ complaint.description }}</p>
+        <p>Category: {{ complaint.category }}</p>
+        <p>Status: {{ complaint.status }}</p>
+        <p>Created: {{ complaint.created_at }}</p>
+    </article>
+{% empty %}
+    <p>No complaints found for this student.</p>
+{% endfor %}
+{% endblock %}

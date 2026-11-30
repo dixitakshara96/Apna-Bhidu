@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Mentor Dashboard</h1>
+
+<!--
+    Expected view context:
+      students: students assigned to the logged-in mentor.
+    The view should filter the assignment relation for this mentor and pass
+    each student with a complaints collection. The current Students model has
+    no mentor field yet, so add an assignment model/ForeignKey before writing
+    that query.
+-->
+{% for student in students %}
+    <article>
+        <h2>{{ student.stud_name }}</h2>
+        <!-- Add a named student-complaints URL once that view is registered. -->
+        <a href="#student-{{ student.pk }}-complaints">View complaints</a>
+    </article>
+{% empty %}
+    <p>No students are assigned to you.</p>
+{% endfor %}
+
+<!--
+    The mentor must only be allowed to change status. Keep complaint title,
+    description, category and student read-only in the detail template.
+-->
+{% endblock %}

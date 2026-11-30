@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>ApnaBhidu Login</h1>
+
+<!--
+    The login view should render this template on GET and pass a LoginForm as
+    `form`. On a successful POST it should redirect to the named `dashboard`
+    route; invalid credentials should render this page again with form errors.
+-->
+<form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Login</button>
+</form>
+
+<p><a href="{% url 'signup' %}">Create an account</a></p>
+{% endblock %}

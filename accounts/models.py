@@ -8,6 +8,15 @@ class Students(models.Model):
     # Student ka hashed password store hoga
     password = models.CharField(max_length = 128, null = True, blank = True)
 
+    # Mentor assignment is optional so an admin can assign it later.
+    mentor = models.ForeignKey(
+        "Mentors",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="students",
+    )
+
 
 class Mentors(models.Model):
     mentor_id = models.AutoField(primary_key=True)

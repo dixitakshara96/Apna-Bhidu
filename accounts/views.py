@@ -70,6 +70,8 @@ def logout(request):
 
 def dashboard(request):
     return HttpResponse("this is dashboard page")
+
+
 # csrf_exempt ka matlab hai is view par CSRF check temporarily skip karna.
 # Postman se testing karte waqt CSRF token nahi hota, isliye yeh kaam aata hai.
 # Production mein ise avoid karke proper CSRF token use karna safer hota hai.
