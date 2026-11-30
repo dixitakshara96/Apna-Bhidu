@@ -20,14 +20,17 @@ def login(request):
     if request.method != "POST":
         return JsonResponse("Only POST request is allowed", status=405)
 
-    form = LoginForm(request.POST)
+    # yeh neeche wali line cleaned wale funcion se save data fetch karke form variable mein bhar deti hai
+    form = LoginForm(request.POST) # here we have redirected the user to the form for filling the signup form
     if form.is_valid():
-        # Login successful
-        request.session['username'] = form.cleaned_data['username']
-        request.session['role'] = form.cleaned_data['role']
+        # this fetches the data from the form 
+        # and this stores in database in session
+        request.session['username'] = form.cleaned_data['username'] # username from the forms
+        request.session['role'] = form.cleaned_data['role'] # role from the forms
 
-        return redirect("dashboard")
+        return redirect("dashboard") # we have to redirect to the new function for dashbaord
     else:
+        # returning the invalid form credentionsls
         return JsonResponse({"error": "Invalid credentials"}, status=401)
 
 def signup(request):
@@ -36,8 +39,10 @@ def signup(request):
 
         if form.is_valid():
             form.save()
-            request.session['username'] = form.cleaned_data['username']
-            request.session['role'] = form.cleaned_data['role']
+            # we can make this session thing jab hame singup se direct dashboard wale pr bhejna ho 
+            # tab ham session bana denge yhn se hee
+            # request.session['username'] = form.cleaned_data['username']
+            # request.session['role'] = form.cleaned_data['role']
             # return redirect(get_details(user.id))
             # dusre page pe redirect karana hai
             # return HttpResponse("Signup Successfully")
@@ -52,7 +57,15 @@ def signup(request):
         return HttpResponse("Oops mistake!!!!")
 
 def logout(request):
-    return HttpResponse("this is for logout")
+    #yhn pr mai banaunga lougut ka basically flush session
+    if request.method != "Post":
+        return JsonResponse("only post is allowed")
+    
+    else:
+        #this function is used for clearing data form the sessions
+        request.session.flush()
+        return redirect("login")
+    
 
 
 def dashboard(request):
