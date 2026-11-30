@@ -15,9 +15,20 @@ from .forms import SignupForm, LoginForm
 
 
 
-
+@csrf_exempt
 def login(request):
-    return HttpResponse("this is for login")
+    if request.method != "POST":
+        return JsonResponse("Only POST request is allowed", status=405)
+
+    form = LoginForm(request.POST)
+    if form.is_valid():
+        # Login successful
+        request.session['username'] = form.cleaned_data['username']
+        request.session['role'] = form.cleaned_data['role']
+
+        return redirect("dashboard")
+    else:
+        return JsonResponse({"error": "Invalid credentials"}, status=401)
 
 def signup(request):
     if request.method == "POST":
@@ -25,9 +36,15 @@ def signup(request):
 
         if form.is_valid():
             form.save()
+            request.session['username'] = form.cleaned_data['username']
+            request.session['role'] = form.cleaned_data['role']
             # return redirect(get_details(user.id))
             # dusre page pe redirect karana hai
-            return HttpResponse("Signup Successfully")
+            # return HttpResponse("Signup Successfully")
+            return redirect("login")
+        
+        else:
+            return JsonResponse({"error": "Invalid data", "details": form.errors}, status=400)
 
 
     else: 
@@ -36,6 +53,10 @@ def signup(request):
 
 def logout(request):
     return HttpResponse("this is for logout")
+
+
+def dashboard(request):
+    return HttpResponse("this is dashboard page")
 # csrf_exempt ka matlab hai is view par CSRF check temporarily skip karna.
 # Postman se testing karte waqt CSRF token nahi hota, isliye yeh kaam aata hai.
 # Production mein ise avoid karke proper CSRF token use karna safer hota hai.

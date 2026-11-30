@@ -21,12 +21,9 @@ from . import views
 
 
 urlpatterns = [
-    
-    # path('create/student/', views.create_student , name = 'create_student'),
     path('signup/', views.signup , name = 'signup'),
     path('login/', views.login , name = 'login'),
     path('logout/', views.logout , name = 'logout'),
     path('student/<int:pk>/', views.get_details, name='student_details'),
     path('mentor/<int:sk>/<int:ck>/<str:status>/', views.mentor_change_status, name='mentor_details'),
-
 ]
