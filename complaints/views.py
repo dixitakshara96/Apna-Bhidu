@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 
 # same subfolder se forms.py se ComplaintForm class import kar rhe hai
 from .forms import ComplaintForm
@@ -36,6 +36,9 @@ def create_complaint(request):
             form.save()
             # aur batado ki submit hogya hai
             return redirect("complaint_list")
+
+        else:
+            return JsonResponse({"error": "Invalid form data"}, status=400)
 
     # if request ka method POST nhi hai toh
     else:

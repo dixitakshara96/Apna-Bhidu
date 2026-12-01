@@ -29,6 +29,10 @@ def login(request):
         request.session['role'] = form.cleaned_data['role'] # role from the forms
 
         return redirect("dashboard") # we have to redirect to the new function for dashbaord
+        # YHN PR USER ROLE KE BASIS PR PAGES KHULENGE THIK HAI?
+        # USKA CODE DAALNA HAI YHN PR THIK HAI?
+        # THIK H ? CHOMU
+        
     else:
         # returning the invalid form credentionsls
         return JsonResponse({"error": "Invalid credentials"}, status=401)
@@ -70,6 +74,27 @@ def logout(request):
 
 def dashboard(request):
     return HttpResponse("this is dashboard page")
+
+
+def admin_mentor_assign(request, sid, mid):
+    if request.method != "POST":
+        return JsonResponse({"error": "Only POST request is allowed"}, status=405)
+
+    # yhn pr mai banaunga actions ka basically flush session
+    else:
+        form = LoginForm(request.POST)
+        if form.cleaned_data['role'] == "admin":
+
+            student = Students.objects.get(id = sid)
+            student.mentor = mid
+
+            return JsonResponse({"message": "Mentor assigned successfully"}, status=200)
+
+        else:
+            return HttpResponse({"error": "you should be an admin for this"}, status=401)
+
+
+
 
 
 # csrf_exempt ka matlab hai is view par CSRF check temporarily skip karna.
@@ -202,3 +227,4 @@ def mentor_change_status(request, sk, ck, status):
         list2 = list(complaints_show_post)
 
         return JsonResponse({"complaints_before": list1, "complaints_after": list2})
+

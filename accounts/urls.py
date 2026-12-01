@@ -29,5 +29,6 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name = 'dashboard'),
     path('student/<int:pk>/', views.get_details, name='student_details'),
     path('mentor/<int:sk>/<int:ck>/<str:status>/', views.mentor_change_status, name='mentor_details'),
+    path('admin/<int:sid>/<int:mid>', views.admin_mentor_assign, name='admin_mentor_assign'),
 
 ]
