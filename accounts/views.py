@@ -18,29 +18,35 @@ from .forms import SignupForm, LoginForm
 @csrf_exempt
 def login(request):
     if request.method != "POST":
-        return JsonResponse("Only POST request is allowed", status=405)
+        form = LoginForm()
+        return render(request, 'accounts/templates/accounts/login.html', {'form':form}, status=405)
 
     # yeh neeche wali line cleaned wale funcion se save data fetch karke form variable mein bhar deti hai
-    form = LoginForm(request.POST) # here we have redirected the user to the form for filling the signup form
-    if form.is_valid():
-        # this fetches the data from the form 
-        # and this stores in database in session
-        request.session['username'] = form.cleaned_data['username'] # username from the forms
-        request.session['role'] = form.cleaned_data['role'] # role from the forms
-
-        return redirect("dashboard") # we have to redirect to the new function for dashbaord
+     # we have to redirect to the new function for dashbaord
         # YHN PR USER ROLE KE BASIS PR PAGES KHULENGE THIK HAI?
         # USKA CODE DAALNA HAI YHN PR THIK HAI?
         # THIK H ? CHOMU
         
     else:
+        form = LoginForm(request.POST) # here we have redirected the user to the form for filling the signup form
+        if form.is_valid():
+            # this fetches the data from the form 
+            # and this stores in database in session
+            request.session['username'] = form.cleaned_data['username'] # username from the forms
+            request.session['role'] = form.cleaned_data['role'] # role from the forms
+    
+            return redirect("dashboard",{'form':form})
         # returning the invalid form credentionsls
-        return JsonResponse({"error": "Invalid credentials"}, status=401)
+        else :
+            return render(request, 'accounts/templates/accounts/login.html', {'form':form}, status = 401)
+        
 
 def signup(request):
-    if request.method == "POST":
-        form = SignupForm(request.POST)
+    if request.method != "POST":
+        form = SignupForm()
+        return render(request, 'accounts/templates/accounts/signup.html', {'form':form}, status = 405)
 
+    else:
         if form.is_valid():
             form.save()
             # we can make this session thing jab hame singup se direct dashboard wale pr bhejna ho 
@@ -53,18 +59,14 @@ def signup(request):
             return redirect("login")
         
         else:
-            return JsonResponse({"error": "Invalid data", "details": form.errors}, status=400)
-
-
-    else: 
-        form = SignupForm()
-        return HttpResponse("Oops mistake!!!!")
+            form = SignupForm()
+            return render(request, 'accounts/templates/accounts/signup.html', {'form':form}, status = 401)
+        
 
 def logout(request):
     #yhn pr mai banaunga lougut ka basically flush session
-    if request.method != "Post":
-        return JsonResponse("only post is allowed")
-    
+    if request.method != "POST":
+        return redirect('accounts/templates/accounts/dashboard.html')
     else:
         #this function is used for clearing data form the sessions
         request.session.flush()
@@ -73,7 +75,15 @@ def logout(request):
 
 
 def dashboard(request):
-    return HttpResponse("this is dashboard page")
+
+    if request.session['role'] == "student":        
+        return redirect('accounts/templates/accounts/student_dashboard.html')
+    
+    elif request.session['role'] == "mentor":        
+        return redirect('accounts/templates/accounts/mentor_dashboard.html')
+    
+    elif request.session['role'] == "student":        
+        return redirect('accounts/templates/accounts/student_dashboard.html')
 
 
 def admin_mentor_assign(request, sid, mid):
@@ -172,20 +182,23 @@ def get_details(request, pk):
     # pk URL se aane wala integer primary-key parameter hai.
     # student_id=pk ka matlab hai jis student ki id pk hai,
     # uske complaints filter karo.
-    complaints = Complaint.objects.filter(student_id=pk).values(
-        "id",
-        "title",
-        "description",
-        "category",
-        "status",
-        "created_at",
-    )
 
-    # filter() QuerySet return karta hai, jo database results ka collection hai.
-    # values() har record ko dictionary jaisa result banata hai.
-    # list() isliye use kiya hai kyunki QuerySet directly JSON serializable nahi hota.
-    # Dictionary ke andar list bhejne se JsonResponse safe=True ke saath kaam karta hai.
-    return JsonResponse({"complaints": list(complaints)})
+    else :
+        
+        complaints = Complaint.objects.filter(student_id=pk).values(
+            "id",
+            "title",
+            "description",
+            "category",
+            "status",
+            "created_at",
+        )
+
+        # filter() QuerySet return karta hai, jo database results ka collection hai.
+        # values() har record ko dictionary jaisa result banata hai.
+        # list() isliye use kiya hai kyunki QuerySet directly JSON serializable nahi hota.
+        # Dictionary ke andar list bhejne se JsonResponse safe=True ke saath kaam karta hai.
+        return render(request, 'accounts/templates/accounts/student_details.html', {'complaints':complaints})
 
 
 @csrf_exempt
@@ -226,5 +239,5 @@ def mentor_change_status(request, sk, ck, status):
         )
         list2 = list(complaints_show_post)
 
-        return JsonResponse({"complaints_before": list1, "complaints_after": list2})
+        return render(request, 'accounts/templates/accounts/student_details.html', {'complaint':complaints_show_post})
 
