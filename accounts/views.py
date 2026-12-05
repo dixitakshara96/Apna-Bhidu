@@ -19,6 +19,10 @@ from .forms import SignupForm, LoginForm
 def login(request):
     if request.method != "POST":
         form = LoginForm()
+        # LOGIC ISSUE: GET is the normal method for displaying this page, so
+        # status=405 incorrectly reports that the method is not allowed.
+        # LOGIC ISSUE: with APP_DIRS=True, render() normally receives the
+        # template path relative to the templates directory: accounts/login.html.
         return render(request, 'accounts/templates/accounts/login.html', {'form':form}, status=405)
 
     # yeh neeche wali line cleaned wale funcion se save data fetch karke form variable mein bhar deti hai
@@ -35,18 +39,26 @@ def login(request):
             request.session['username'] = form.cleaned_data['username'] # username from the forms
             request.session['role'] = form.cleaned_data['role'] # role from the forms
     
-            return redirect("dashboard",{'form':form})
+            return redirect("dashboard")
         # returning the invalid form credentionsls
         else :
+            # LOGIC ISSUE: the template path should normally be relative to
+            # the app's templates directory, such as accounts/login.html.
             return render(request, 'accounts/templates/accounts/login.html', {'form':form}, status = 401)
         
 
 def signup(request):
     if request.method != "POST":
         form = SignupForm()
+        # LOGIC ISSUE: GET is used to display the signup form, so status=405
+        # incorrectly reports that the method is not allowed.
+        # LOGIC ISSUE: the render template path should normally be relative
+        # to the templates directory, such as accounts/signup.html.
         return render(request, 'accounts/templates/accounts/signup.html', {'form':form}, status = 405)
 
     else:
+        # LOGIC ISSUE: form is used below before it is created for a POST
+        # request. It should be built from request.POST before form.is_valid().
         if form.is_valid():
             form.save()
             # we can make this session thing jab hame singup se direct dashboard wale pr bhejna ho 
@@ -59,13 +71,19 @@ def signup(request):
             return redirect("login")
         
         else:
+            # LOGIC ISSUE: creating a new empty form here discards the
+            # validation errors from the submitted form.
             form = SignupForm()
+            # LOGIC ISSUE: the render template path should normally be relative
+            # to the templates directory, such as accounts/signup.html.
             return render(request, 'accounts/templates/accounts/signup.html', {'form':form}, status = 401)
         
 
 def logout(request):
     #yhn pr mai banaunga lougut ka basically flush session
     if request.method != "POST":
+        # LOGIC ISSUE: redirect() expects a URL/path or URL name, not a
+        # template filename. Use a named URL or render the template instead.
         return redirect('accounts/templates/accounts/dashboard.html')
     else:
         #this function is used for clearing data form the sessions
@@ -76,14 +94,25 @@ def logout(request):
 
 def dashboard(request):
 
+    # LOGIC ISSUE: direct indexing raises KeyError when the user has no role
+    # in the session, so unauthenticated users do not receive a response.
     if request.session['role'] == "student":        
+        # LOGIC ISSUE: redirect() targets a URL, not a template path. This
+        # value is not a URL name declared in accounts/urls.py.
         return redirect('accounts/templates/accounts/student_dashboard.html')
     
     elif request.session['role'] == "mentor":        
+        # LOGIC ISSUE: redirect() targets a URL, not a template path. This
+        # value is not a URL name declared in accounts/urls.py.
         return redirect('accounts/templates/accounts/mentor_dashboard.html')
     
     elif request.session['role'] == "student":        
+        # LOGIC ISSUE: this condition duplicates the first student condition,
+        # so it can never provide a separate role branch (for example admin).
         return redirect('accounts/templates/accounts/student_dashboard.html')
+
+    # LOGIC ISSUE: an unknown or missing role reaches the end of the view and
+    # returns None, but every Django view must return an HttpResponse.
 
 
 def admin_mentor_assign(request, sid, mid):
@@ -92,15 +121,25 @@ def admin_mentor_assign(request, sid, mid):
 
     # yhn pr mai banaunga actions ka basically flush session
     else:
-        form = LoginForm(request.POST)
-        if form.cleaned_data['role'] == "admin":
+        # form = LoginForm(request.POST)
+        # if form.cleaned_data['role'] == "admin":
+
+        # changed this line on 5 dec 2026
+        # LOGIC ISSUE: direct indexing raises KeyError if the session has no
+        # role, so an unauthenticated user is not handled by this branch.
+        if request.session['role'] == "admin":
 
             student = Students.objects.get(id = sid)
             student.mentor = mid
+            # LOGIC ISSUE: assigning a value in memory does not persist the
+            # mentor assignment to the database until student.save() is called.
 
             return JsonResponse({"message": "Mentor assigned successfully"}, status=200)
 
         else:
+            # LOGIC ISSUE: HttpResponse does not convert a dictionary into
+            # JSON. Also, wrong permissions are a 403 Forbidden case, not a
+            # 401 authentication case.
             return HttpResponse({"error": "you should be an admin for this"}, status=401)
 
 
@@ -198,6 +237,8 @@ def get_details(request, pk):
         # values() har record ko dictionary jaisa result banata hai.
         # list() isliye use kiya hai kyunki QuerySet directly JSON serializable nahi hota.
         # Dictionary ke andar list bhejne se JsonResponse safe=True ke saath kaam karta hai.
+        # LOGIC ISSUE: the template path should normally be relative to the
+        # templates directory, such as accounts/student_details.html.
         return render(request, 'accounts/templates/accounts/student_details.html', {'complaints':complaints})
 
 
@@ -212,32 +253,46 @@ def mentor_change_status(request, sk, ck, status):
         #/mentor//<sk>/<ck>/<status:str>/
         # sk = student_id, ck = complaint_id, status = new_status
         # students = Students.objects.filter(id = sk)
+        # added this line on 5 dec 2026
+        # LOGIC ISSUE: direct indexing raises KeyError if the session has no
+        # role, so an unauthenticated user is not handled by this branch.
+        if request.session['role'] == "mentor":
 
-        complaints_show_pre = Complaint.objects.filter(id = ck, student_id = sk).values(
-                "id",
-                "title",
-                "description",
-                "category",
-                "status",
-                "created_at",
+            complaints_show_pre = Complaint.objects.filter(id = ck, student_id = sk).values(
+                    "id",
+                    "title",
+                    "description",
+                    "category",
+                    "status",
+                    "created_at",
+                )
+            list1 = list(complaints_show_pre)
+    
+            complaints = Complaint.objects.filter(id = ck, student_id = sk)
+            # status ko validate kar rahe hai ki yeh Complaint.Status ke valid values mein se hai ya nahi.
+            if status not in Complaint.Status.values:
+                return JsonResponse({"error": "Invalid status"}, status=400)
+            complaints.update(status = status)
+    
+            complaints_show_post = Complaint.objects.filter(id = ck, student_id = sk).values(
+                            "id",
+                            "title",
+                            "description",
+                            "category",
+                            "status",
+                            "created_at",
             )
-        list1 = list(complaints_show_pre)
+            list2 = list(complaints_show_post)
+    
+            # LOGIC ISSUE: the template path should normally be relative to
+            # the templates directory, such as accounts/student_details.html.
+            return render(request, 'accounts/templates/accounts/student_details.html', {'complaint':complaints_show_post})
 
-        complaints = Complaint.objects.filter(id = ck, student_id = sk)
-        # status ko validate kar rahe hai ki yeh Complaint.Status ke valid values mein se hai ya nahi.
-        if status not in Complaint.Status.values:
-            return JsonResponse({"error": "Invalid status"}, status=400)
-        complaints.update(status = status)
+        else: 
+            # LOGIC ISSUE: the request method is PUT here, so the failure is
+            # caused by the user's role, not by an invalid HTTP method.
+            # Returning 405 and saying "only put is allowed" is misleading;
+            # this should represent a permission failure.
+            return JsonResponse({"error":"only put is allowed"}, status = 405)
 
-        complaints_show_post = Complaint.objects.filter(id = ck, student_id = sk).values(
-                        "id",
-                        "title",
-                        "description",
-                        "category",
-                        "status",
-                        "created_at",
-        )
-        list2 = list(complaints_show_post)
-
-        return render(request, 'accounts/templates/accounts/student_details.html', {'complaint':complaints_show_post})
 
