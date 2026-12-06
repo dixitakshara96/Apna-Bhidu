@@ -44,7 +44,7 @@ def login(request):
         else :
             # LOGIC ISSUE: the template path should normally be relative to
             # the app's templates directory, such as accounts/login.html.
-            return render(request, 'accounts/templates/accounts/login.html', {'form':form}, status = 401)
+            return render(request, 'accounts/login.html', {'form':form}, status = 401)
         
 
 def signup(request):
@@ -54,7 +54,7 @@ def signup(request):
         # incorrectly reports that the method is not allowed.
         # LOGIC ISSUE: the render template path should normally be relative
         # to the templates directory, such as accounts/signup.html.
-        return render(request, 'accounts/templates/accounts/signup.html', {'form':form}, status = 405)
+        return render(request, 'accounts/signup.html', {'form':form}, status = 405)
 
     else:
         # LOGIC ISSUE: form is used below before it is created for a POST
@@ -76,7 +76,7 @@ def signup(request):
             form = SignupForm()
             # LOGIC ISSUE: the render template path should normally be relative
             # to the templates directory, such as accounts/signup.html.
-            return render(request, 'accounts/templates/accounts/signup.html', {'form':form}, status = 401)
+            return render(request, 'accounts/signup.html', {'form':form}, status = 401)
         
 
 def logout(request):
@@ -84,7 +84,7 @@ def logout(request):
     if request.method != "POST":
         # LOGIC ISSUE: redirect() expects a URL/path or URL name, not a
         # template filename. Use a named URL or render the template instead.
-        return redirect('accounts/templates/accounts/dashboard.html')
+        return render(request,'accounts/dashboard.html')
     else:
         #this function is used for clearing data form the sessions
         request.session.flush()
@@ -99,17 +99,20 @@ def dashboard(request):
     if request.session['role'] == "student":        
         # LOGIC ISSUE: redirect() targets a URL, not a template path. This
         # value is not a URL name declared in accounts/urls.py.
-        return redirect('accounts/templates/accounts/student_dashboard.html')
+        return render(request,'accounts/student_dashboard.html')
     
     elif request.session['role'] == "mentor":        
         # LOGIC ISSUE: redirect() targets a URL, not a template path. This
         # value is not a URL name declared in accounts/urls.py.
-        return redirect('accounts/templates/accounts/mentor_dashboard.html')
+        return redirect(request,'accounts/mentor_dashboard.html')
     
     elif request.session['role'] == "student":        
         # LOGIC ISSUE: this condition duplicates the first student condition,
         # so it can never provide a separate role branch (for example admin).
-        return redirect('accounts/templates/accounts/student_dashboard.html')
+        return redirect(request,'accounts/student_dashboard.html')
+
+    else :
+        return HttpResponse("Unauthenicated" , status=403)
 
     # LOGIC ISSUE: an unknown or missing role reaches the end of the view and
     # returns None, but every Django view must return an HttpResponse.
@@ -133,6 +136,7 @@ def admin_mentor_assign(request, sid, mid):
             student.mentor = mid
             # LOGIC ISSUE: assigning a value in memory does not persist the
             # mentor assignment to the database until student.save() is called.
+            student.save()
 
             return JsonResponse({"message": "Mentor assigned successfully"}, status=200)
 
@@ -140,7 +144,7 @@ def admin_mentor_assign(request, sid, mid):
             # LOGIC ISSUE: HttpResponse does not convert a dictionary into
             # JSON. Also, wrong permissions are a 403 Forbidden case, not a
             # 401 authentication case.
-            return HttpResponse({"error": "you should be an admin for this"}, status=401)
+            return JsonResponse({"error": "you should be an admin for this"}, status=403)
 
 
 
@@ -239,7 +243,7 @@ def get_details(request, pk):
         # Dictionary ke andar list bhejne se JsonResponse safe=True ke saath kaam karta hai.
         # LOGIC ISSUE: the template path should normally be relative to the
         # templates directory, such as accounts/student_details.html.
-        return render(request, 'accounts/templates/accounts/student_details.html', {'complaints':complaints})
+        return render(request, 'accounts/student_details.html', {'complaints':complaints})
 
 
 @csrf_exempt
@@ -286,7 +290,7 @@ def mentor_change_status(request, sk, ck, status):
     
             # LOGIC ISSUE: the template path should normally be relative to
             # the templates directory, such as accounts/student_details.html.
-            return render(request, 'accounts/templates/accounts/student_details.html', {'complaint':complaints_show_post})
+            return render(request, 'accounts/student_details.html', {'complaint':complaints_show_post})
 
         else: 
             # LOGIC ISSUE: the request method is PUT here, so the failure is
