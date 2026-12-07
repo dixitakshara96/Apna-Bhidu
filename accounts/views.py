@@ -23,7 +23,7 @@ def login(request):
         # status=405 incorrectly reports that the method is not allowed.
         # LOGIC ISSUE: with APP_DIRS=True, render() normally receives the
         # template path relative to the templates directory: accounts/login.html.
-        return render(request, 'accounts/templates/accounts/login.html', {'form':form}, status=405)
+        return render(request, 'accounts/login.html', {'form':form}, status=405)
 
     # yeh neeche wali line cleaned wale funcion se save data fetch karke form variable mein bhar deti hai
      # we have to redirect to the new function for dashbaord
