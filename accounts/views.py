@@ -46,21 +46,32 @@ def login(request):
             # the app's templates directory, such as accounts/login.html.
             return render(request, 'accounts/login.html', {'form':form}, status = 401)
         
-
+# made changes here on 7 dec 2026
 def signup(request):
-    if request.method != "POST":
-        form = SignupForm()
+
+    # yaha error aarha hai 
+    if request.method == "POST":
+        form = SignupForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("login")
         # LOGIC ISSUE: GET is used to display the signup form, so status=405
         # incorrectly reports that the method is not allowed.
         # LOGIC ISSUE: the render template path should normally be relative
         # to the templates directory, such as accounts/signup.html.
         return render(request, 'accounts/signup.html', {'form':form}, status = 405)
 
-    else:
+
+
+    else :
+        form = SignupForm()
+        return render(request, 'accounts/signup.html', {'form':form}, status = 401)
+
+
+   
         # LOGIC ISSUE: form is used below before it is created for a POST
         # request. It should be built from request.POST before form.is_valid().
-        if form.is_valid():
-            form.save()
+        
             # we can make this session thing jab hame singup se direct dashboard wale pr bhejna ho 
             # tab ham session bana denge yhn se hee
             # request.session['username'] = form.cleaned_data['username']
@@ -68,15 +79,15 @@ def signup(request):
             # return redirect(get_details(user.id))
             # dusre page pe redirect karana hai
             # return HttpResponse("Signup Successfully")
-            return redirect("login")
+            
         
-        else:
+       
             # LOGIC ISSUE: creating a new empty form here discards the
             # validation errors from the submitted form.
-            form = SignupForm()
+            
             # LOGIC ISSUE: the render template path should normally be relative
             # to the templates directory, such as accounts/signup.html.
-            return render(request, 'accounts/signup.html', {'form':form}, status = 401)
+            
         
 
 def logout(request):
@@ -144,7 +155,7 @@ def admin_mentor_assign(request, sid, mid):
             # LOGIC ISSUE: HttpResponse does not convert a dictionary into
             # JSON. Also, wrong permissions are a 403 Forbidden case, not a
             # 401 authentication case.
-            return JsonResponse({"error": "you should be an admin for this"}, status=403)
+            return HttpResponse("Forbidden Case", status=403)
 
 
 
