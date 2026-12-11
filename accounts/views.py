@@ -59,13 +59,13 @@ def signup(request):
         # incorrectly reports that the method is not allowed.
         # LOGIC ISSUE: the render template path should normally be relative
         # to the templates directory, such as accounts/signup.html.
-        return render(request, 'accounts/signup.html', {'form':form}, status = 405)
+        return render(request, 'accounts/signup.html', {'form':form}, status = 200)
 
 
 
     else :
         form = SignupForm()
-        return render(request, 'accounts/signup.html', {'form':form}, status = 401)
+        return render(request, 'accounts/signup.html', {'form':form}, status = 405)
 
 
    
@@ -115,12 +115,12 @@ def dashboard(request):
     elif request.session['role'] == "mentor":        
         # LOGIC ISSUE: redirect() targets a URL, not a template path. This
         # value is not a URL name declared in accounts/urls.py.
-        return redirect(request,'accounts/mentor_dashboard.html')
+        return render(request,'accounts/mentor_dashboard.html')
     
     elif request.session['role'] == "student":        
         # LOGIC ISSUE: this condition duplicates the first student condition,
         # so it can never provide a separate role branch (for example admin).
-        return redirect(request,'accounts/student_dashboard.html')
+        return render(request,'accounts/student_dashboard.html')
 
     else :
         return HttpResponse("Unauthenicated" , status=403)
