@@ -18,31 +18,60 @@ from .forms import SignupForm, LoginForm
 @csrf_exempt
 def login(request):
     if request.method != "POST":
-        return JsonResponse("Only POST request is allowed", status=405)
+        form = LoginForm()
+        # LOGIC ISSUE: GET is the normal method for displaying this page, so
+        # status=405 incorrectly reports that the method is not allowed.
+        # LOGIC ISSUE: with APP_DIRS=True, render() normally receives the
+        # template path relative to the templates directory: accounts/login.html.
+        return render(request, 'accounts/login.html', {'form':form}, status=405)
 
     # yeh neeche wali line cleaned wale funcion se save data fetch karke form variable mein bhar deti hai
-    form = LoginForm(request.POST) # here we have redirected the user to the form for filling the signup form
-    if form.is_valid():
-        # this fetches the data from the form 
-        # and this stores in database in session
-        request.session['username'] = form.cleaned_data['username'] # username from the forms
-        request.session['role'] = form.cleaned_data['role'] # role from the forms
-
-        return redirect("dashboard") # we have to redirect to the new function for dashbaord
+     # we have to redirect to the new function for dashbaord
         # YHN PR USER ROLE KE BASIS PR PAGES KHULENGE THIK HAI?
         # USKA CODE DAALNA HAI YHN PR THIK HAI?
         # THIK H ? CHOMU
         
     else:
+        form = LoginForm(request.POST) # here we have redirected the user to the form for filling the signup form
+        if form.is_valid():
+            # this fetches the data from the form 
+            # and this stores in database in session
+            request.session['username'] = form.cleaned_data['username'] # username from the forms
+            request.session['role'] = form.cleaned_data['role'] # role from the forms
+    
+            return redirect("dashboard")
         # returning the invalid form credentionsls
-        return JsonResponse({"error": "Invalid credentials"}, status=401)
-
+        else :
+            # LOGIC ISSUE: the template path should normally be relative to
+            # the app's templates directory, such as accounts/login.html.
+            return render(request, 'accounts/login.html', {'form':form}, status = 401)
+        
+# made changes here on 7 dec 2026
 def signup(request):
+
+    # yaha error aarha hai 
     if request.method == "POST":
         form = SignupForm(request.POST)
-
         if form.is_valid():
             form.save()
+            return redirect("login")
+        # LOGIC ISSUE: GET is used to display the signup form, so status=405
+        # incorrectly reports that the method is not allowed.
+        # LOGIC ISSUE: the render template path should normally be relative
+        # to the templates directory, such as accounts/signup.html.
+        return render(request, 'accounts/signup.html', {'form':form}, status = 200)
+
+
+
+    else :
+        form = SignupForm()
+        return render(request, 'accounts/signup.html', {'form':form}, status = 405)
+
+
+   
+        # LOGIC ISSUE: form is used below before it is created for a POST
+        # request. It should be built from request.POST before form.is_valid().
+        
             # we can make this session thing jab hame singup se direct dashboard wale pr bhejna ho 
             # tab ham session bana denge yhn se hee
             # request.session['username'] = form.cleaned_data['username']
@@ -50,21 +79,23 @@ def signup(request):
             # return redirect(get_details(user.id))
             # dusre page pe redirect karana hai
             # return HttpResponse("Signup Successfully")
-            return redirect("login")
+            
         
-        else:
-            return JsonResponse({"error": "Invalid data", "details": form.errors}, status=400)
-
-
-    else: 
-        form = SignupForm()
-        return HttpResponse("Oops mistake!!!!")
+       
+            # LOGIC ISSUE: creating a new empty form here discards the
+            # validation errors from the submitted form.
+            
+            # LOGIC ISSUE: the render template path should normally be relative
+            # to the templates directory, such as accounts/signup.html.
+            
+        
 
 def logout(request):
     #yhn pr mai banaunga lougut ka basically flush session
-    if request.method != "Post":
-        return JsonResponse("only post is allowed")
-    
+    if request.method != "POST":
+        # LOGIC ISSUE: redirect() expects a URL/path or URL name, not a
+        # template filename. Use a named URL or render the template instead.
+        return render(request,'accounts/dashboard.html')
     else:
         #this function is used for clearing data form the sessions
         request.session.flush()
@@ -73,7 +104,29 @@ def logout(request):
 
 
 def dashboard(request):
-    return HttpResponse("this is dashboard page")
+
+    # LOGIC ISSUE: direct indexing raises KeyError when the user has no role
+    # in the session, so unauthenticated users do not receive a response.
+    if request.session['role'] == "student":        
+        # LOGIC ISSUE: redirect() targets a URL, not a template path. This
+        # value is not a URL name declared in accounts/urls.py.
+        return render(request,'accounts/student_dashboard.html')
+    
+    elif request.session['role'] == "mentor":        
+        # LOGIC ISSUE: redirect() targets a URL, not a template path. This
+        # value is not a URL name declared in accounts/urls.py.
+        return render(request,'accounts/mentor_dashboard.html')
+    
+    elif request.session['role'] == "student":        
+        # LOGIC ISSUE: this condition duplicates the first student condition,
+        # so it can never provide a separate role branch (for example admin).
+        return render(request,'accounts/student_dashboard.html')
+
+    else :
+        return HttpResponse("Unauthenicated" , status=403)
+
+    # LOGIC ISSUE: an unknown or missing role reaches the end of the view and
+    # returns None, but every Django view must return an HttpResponse.
 
 
 def admin_mentor_assign(request, sid, mid):
@@ -82,16 +135,27 @@ def admin_mentor_assign(request, sid, mid):
 
     # yhn pr mai banaunga actions ka basically flush session
     else:
-        form = LoginForm(request.POST)
-        if form.cleaned_data['role'] == "admin":
+        # form = LoginForm(request.POST)
+        # if form.cleaned_data['role'] == "admin":
+
+        # changed this line on 5 dec 2026
+        # LOGIC ISSUE: direct indexing raises KeyError if the session has no
+        # role, so an unauthenticated user is not handled by this branch.
+        if request.session['role'] == "admin":
 
             student = Students.objects.get(id = sid)
             student.mentor = mid
+            # LOGIC ISSUE: assigning a value in memory does not persist the
+            # mentor assignment to the database until student.save() is called.
+            student.save()
 
             return JsonResponse({"message": "Mentor assigned successfully"}, status=200)
 
         else:
-            return HttpResponse({"error": "you should be an admin for this"}, status=401)
+            # LOGIC ISSUE: HttpResponse does not convert a dictionary into
+            # JSON. Also, wrong permissions are a 403 Forbidden case, not a
+            # 401 authentication case.
+            return HttpResponse("Forbidden Case", status=403)
 
 
 
@@ -172,20 +236,25 @@ def get_details(request, pk):
     # pk URL se aane wala integer primary-key parameter hai.
     # student_id=pk ka matlab hai jis student ki id pk hai,
     # uske complaints filter karo.
-    complaints = Complaint.objects.filter(student_id=pk).values(
-        "id",
-        "title",
-        "description",
-        "category",
-        "status",
-        "created_at",
-    )
 
-    # filter() QuerySet return karta hai, jo database results ka collection hai.
-    # values() har record ko dictionary jaisa result banata hai.
-    # list() isliye use kiya hai kyunki QuerySet directly JSON serializable nahi hota.
-    # Dictionary ke andar list bhejne se JsonResponse safe=True ke saath kaam karta hai.
-    return JsonResponse({"complaints": list(complaints)})
+    else :
+        
+        complaints = Complaint.objects.filter(student_id=pk).values(
+            "id",
+            "title",
+            "description",
+            "category",
+            "status",
+            "created_at",
+        )
+
+        # filter() QuerySet return karta hai, jo database results ka collection hai.
+        # values() har record ko dictionary jaisa result banata hai.
+        # list() isliye use kiya hai kyunki QuerySet directly JSON serializable nahi hota.
+        # Dictionary ke andar list bhejne se JsonResponse safe=True ke saath kaam karta hai.
+        # LOGIC ISSUE: the template path should normally be relative to the
+        # templates directory, such as accounts/student_details.html.
+        return render(request, 'accounts/student_details.html', {'complaints':complaints})
 
 
 @csrf_exempt
@@ -199,32 +268,46 @@ def mentor_change_status(request, sk, ck, status):
         #/mentor//<sk>/<ck>/<status:str>/
         # sk = student_id, ck = complaint_id, status = new_status
         # students = Students.objects.filter(id = sk)
+        # added this line on 5 dec 2026
+        # LOGIC ISSUE: direct indexing raises KeyError if the session has no
+        # role, so an unauthenticated user is not handled by this branch.
+        if request.session['role'] == "mentor":
 
-        complaints_show_pre = Complaint.objects.filter(id = ck, student_id = sk).values(
-                "id",
-                "title",
-                "description",
-                "category",
-                "status",
-                "created_at",
+            complaints_show_pre = Complaint.objects.filter(id = ck, student_id = sk).values(
+                    "id",
+                    "title",
+                    "description",
+                    "category",
+                    "status",
+                    "created_at",
+                )
+            list1 = list(complaints_show_pre)
+    
+            complaints = Complaint.objects.filter(id = ck, student_id = sk)
+            # status ko validate kar rahe hai ki yeh Complaint.Status ke valid values mein se hai ya nahi.
+            if status not in Complaint.Status.values:
+                return JsonResponse({"error": "Invalid status"}, status=400)
+            complaints.update(status = status)
+    
+            complaints_show_post = Complaint.objects.filter(id = ck, student_id = sk).values(
+                            "id",
+                            "title",
+                            "description",
+                            "category",
+                            "status",
+                            "created_at",
             )
-        list1 = list(complaints_show_pre)
+            list2 = list(complaints_show_post)
+    
+            # LOGIC ISSUE: the template path should normally be relative to
+            # the templates directory, such as accounts/student_details.html.
+            return render(request, 'accounts/student_details.html', {'complaint':complaints_show_post})
 
-        complaints = Complaint.objects.filter(id = ck, student_id = sk)
-        # status ko validate kar rahe hai ki yeh Complaint.Status ke valid values mein se hai ya nahi.
-        if status not in Complaint.Status.values:
-            return JsonResponse({"error": "Invalid status"}, status=400)
-        complaints.update(status = status)
+        else: 
+            # LOGIC ISSUE: the request method is PUT here, so the failure is
+            # caused by the user's role, not by an invalid HTTP method.
+            # Returning 405 and saying "only put is allowed" is misleading;
+            # this should represent a permission failure.
+            return JsonResponse({"error":"only put is allowed"}, status = 405)
 
-        complaints_show_post = Complaint.objects.filter(id = ck, student_id = sk).values(
-                        "id",
-                        "title",
-                        "description",
-                        "category",
-                        "status",
-                        "created_at",
-        )
-        list2 = list(complaints_show_post)
-
-        return JsonResponse({"complaints_before": list1, "complaints_after": list2})
 

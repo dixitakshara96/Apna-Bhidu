@@ -49,7 +49,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'accounts.middlewares.request_logging',
+    'acccounts.middleware.request_logging',
 ]
 
 ROOT_URLCONF = 'apnabhidu.urls'
@@ -129,4 +129,6 @@ MAILERS = {
     },
 }
 
+# why did we do this ?
+# yeh aisa isliye kiya taaki url jab likh rhe the toh by-default / aata hai last mai toh usko hatane(avoid) karne ke liye we have did this
 APPEND_SLASH=False
