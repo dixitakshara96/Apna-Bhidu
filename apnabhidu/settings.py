@@ -49,7 +49,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'acccounts.middleware.request_logging',
+    'accounts.middlewares.request_logging',
 ]
 
 ROOT_URLCONF = 'apnabhidu.urls'
@@ -75,10 +75,20 @@ WSGI_APPLICATION = 'apnabhidu.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'apnabhidu',
+        'USER': 'root',
+        'PASSWORD': 'anubhav2004',
+        'HOST': 'localhost',
+        'PORT': '3306',
     }
 }
 

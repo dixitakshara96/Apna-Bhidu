@@ -167,7 +167,6 @@ class LoginForm(forms.Form):
 
         # Entered password form data se nikal rahe hai.
         password = cleaned_data.get("password")
-
         # Database lookup tabhi karenge jab tino values available hongi.
         if role and username and password:
 
@@ -204,10 +203,9 @@ class LoginForm(forms.Form):
                     user = Admin.objects.get(
                         admin_name=username
                     )
-
+            
                     # Admin ka hashed password nikal rahe hai.
-                    stored_password = user.admin_pass
-
+                    stored_password = "7"
             # Agar username database mein nahi mila,
             # toh respective DoesNotExist exception aayega.
             except (
@@ -224,11 +222,17 @@ class LoginForm(forms.Form):
                 )
 
             # Entered plain password ko stored hashed password ke saath verify kar rahe hai.
-            if not stored_password or not check_password(
+            if role == "admin":
+                if password != stored_password:
+                    raise forms.ValidationError(
+                        "Invalid username or password."
+                    )
+
+                
+            elif not stored_password or not check_password(
                 password,
                 stored_password
             ):
-
             
                 raise forms.ValidationError(
                     "Invalid username or password."

@@ -1,9 +1,9 @@
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 # .models ka matlab hai: isi accounts app ke models.py se import karo.
-from .models import Students
+from .models import Students, Mentors
 
 # complaints app ke Complaint model ko use kar rahe hai,
 # kyunki student ke complaints database se nikalne hai.
@@ -117,10 +117,15 @@ def dashboard(request):
         # value is not a URL name declared in accounts/urls.py.
         return render(request,'accounts/mentor_dashboard.html')
     
-    elif request.session['role'] == "student":        
-        # LOGIC ISSUE: this condition duplicates the first student condition,
-        # so it can never provide a separate role branch (for example admin).
-        return render(request,'accounts/student_dashboard.html')
+    elif request.session['role'] == "admin":        
+        # template ko data dena padta hai: jo naam yahan dictionary mein denge,
+        # wahi naam template ke {% for %} loops mein milenge
+        context = {
+            'students': Students.objects.all(),
+            'mentors': Mentors.objects.all(),
+            'complaints': Complaint.objects.all(),
+        }
+        return render(request,'accounts/admin_dashboard.html', context)
 
     else :
         return HttpResponse("Unauthenicated" , status=403)
@@ -129,33 +134,35 @@ def dashboard(request):
     # returns None, but every Django view must return an HttpResponse.
 
 
-def admin_mentor_assign(request, sid, mid):
+def admin_mentor_assign(request):
     if request.method != "POST":
         return JsonResponse({"error": "Only POST request is allowed"}, status=405)
 
-    # yhn pr mai banaunga actions ka basically flush session
     else:
         # form = LoginForm(request.POST)
-        # if form.cleaned_data['role'] == "admin":
-
-        # changed this line on 5 dec 2026
-        # LOGIC ISSUE: direct indexing raises KeyError if the session has no
-        # role, so an unauthenticated user is not handled by this branch.
-        if request.session['role'] == "admin":
-
-            student = Students.objects.get(id = sid)
-            student.mentor = mid
-            # LOGIC ISSUE: assigning a value in memory does not persist the
-            # mentor assignment to the database until student.save() is called.
+            # if form.cleaned_data['role'] == "admin":
+        
+            # .get() use kiya taaki session mein role na ho toh KeyError na aaye
+            if request.session.get('role') != "admin":
+                return HttpResponse("Forbidden Case", status=403)
+        
+            # IDs ab URL se nahi aate: form ke <select name="student_id"> aur
+            # <select name="mentor_id"> se request.POST mein aate hai
+            student_id = request.POST.get('student_id', '')
+            mentor_id = request.POST.get('mentor_id', '')
+            if not (student_id.isdigit() and mentor_id.isdigit()):
+                return JsonResponse({"error": "student_id and mentor_id are required"}, status=400)
+        
+            # dono records database mein hone chahiye, warna 404
+            student = get_object_or_404(Students, id=student_id)
+            mentor = get_object_or_404(Mentors, mentor_id=mentor_id)
+        
+            # mentor ek ForeignKey hai, isliye Mentors object dena padta hai, sirf number nahi
+            student.mentor = mentor
             student.save()
-
-            return JsonResponse({"message": "Mentor assigned successfully"}, status=200)
-
-        else:
-            # LOGIC ISSUE: HttpResponse does not convert a dictionary into
-            # JSON. Also, wrong permissions are a 403 Forbidden case, not a
-            # 401 authentication case.
-            return HttpResponse("Forbidden Case", status=403)
+        
+            # assign hone ke baad wapas dashboard pe bhej do
+            return redirect("dashboard")
 
 
 

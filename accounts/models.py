@@ -11,10 +11,10 @@ class Students(models.Model):
     # Mentor assignment is optional so an admin can assign it later.
     mentor = models.ForeignKey(
         "Mentors",
-        on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="students",
+        on_delete=models.SET_NULL,
+        related_name="students"
     )
 
 

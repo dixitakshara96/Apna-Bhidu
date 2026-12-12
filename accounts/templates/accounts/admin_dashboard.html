@@ -13,7 +13,7 @@
 -->
 <section>
     <h2>Assign a mentor</h2>
-    <form method="post" action="#assign-mentor">
+    <form method="post" action="{% url 'admin_mentor_assign' %}">
         {% csrf_token %}
         <!-- Replace these placeholders with a form containing mentor/student choices. -->
         <label for="mentor">Mentor</label>
