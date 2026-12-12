@@ -49,7 +49,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'acccounts.middleware.request_logging',
+    'accounts.middlewares.request_logging',
 ]
 
 ROOT_URLCONF = 'apnabhidu.urls'
