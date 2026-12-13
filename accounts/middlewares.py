@@ -1,10 +1,30 @@
-def request_logging(get_response):
-    #isme hame request ka middleware banana haii
-    # Django calls this once at startup; it must return a function that handles each request.
+import time
+
+
+def request_logging_middleware(get_response):
+
     def middleware(request):
-        print(f"[request] {request.method} {request.path}")
-        response = get_response(request)
-        print(f"[response] {request.method} {request.path} -> {response.status_code}")
+
+        # 1. Request processing start time
+        start_time = time.perf_counter()
+
+        # 2. Request details
+        print(f"REQUEST: {request.method} {request.path}")
+
+        # 3. Send request to next handler
+        response = get_response(request) 
+
+        # 4. Calculate processing time
+        end_time = time.perf_counter()
+        duration = (end_time - start_time) * 1000
+
+        # 5. Print response details
+        print(
+            f"RESPONSE: {response.status_code} "
+            f"| Time: {duration:.2f} ms"
+        )
+
+        # 6. Return response
         return response
 
     return middleware
