@@ -15,15 +15,10 @@ from .forms import SignupForm, LoginForm
 
 
 
-@csrf_exempt
 def login(request):
     if request.method != "POST":
         form = LoginForm()
-        # LOGIC ISSUE: GET is the normal method for displaying this page, so
-        # status=405 incorrectly reports that the method is not allowed.
-        # LOGIC ISSUE: with APP_DIRS=True, render() normally receives the
-        # template path relative to the templates directory: accounts/login.html.
-        return render(request, 'accounts/login.html', {'form':form}, status=405)
+        return render(request, 'accounts/login.html', {'form': form})
 
     # yeh neeche wali line cleaned wale funcion se save data fetch karke form variable mein bhar deti hai
      # we have to redirect to the new function for dashbaord
@@ -104,20 +99,15 @@ def logout(request):
 
 
 def dashboard(request):
+    role = request.session.get('role')
 
-    # LOGIC ISSUE: direct indexing raises KeyError when the user has no role
-    # in the session, so unauthenticated users do not receive a response.
-    if request.session['role'] == "student":        
-        # LOGIC ISSUE: redirect() targets a URL, not a template path. This
-        # value is not a URL name declared in accounts/urls.py.
+    if role == "student":
         return render(request,'accounts/student_dashboard.html')
-    
-    elif request.session['role'] == "mentor":        
-        # LOGIC ISSUE: redirect() targets a URL, not a template path. This
-        # value is not a URL name declared in accounts/urls.py.
+
+    elif role == "mentor":
         return render(request,'accounts/mentor_dashboard.html')
-    
-    elif request.session['role'] == "admin":        
+
+    elif role == "admin":
         # template ko data dena padta hai: jo naam yahan dictionary mein denge,
         # wahi naam template ke {% for %} loops mein milenge
         context = {

@@ -6,6 +6,8 @@ from django import forms
 # make_password normal password ko hashed password mein convert karta hai.
 # check_password entered password ko stored hashed password se compare karta hai.
 from django.contrib.auth.hashers import make_password, check_password
+# yeh abhi Pankha ne kiya hai 13 dec 2026
+from django.contrib.auth import authenticate
 
 
 # accounts app ke models import kar rahe hai.
@@ -198,14 +200,17 @@ class LoginForm(forms.Form):
                 # Agar role student ya mentor nahi hai,
                 # toh yahan admin role handle hoga.
                 else:
-
-                    # Admin table mein admin name search kar rahe hai.
-                    user = Admin.objects.get(
-                        admin_name=username
+                    # yeh bhi Pankha ne kiya hai 13 dec 2026
+                    user = authenticate(
+                        username=username,
+                        password=password,
                     )
-            
-                    # Admin ka hashed password nikal rahe hai.
-                    stored_password = "7"
+                    if not user or not user.is_active or not user.is_staff:
+                        raise forms.ValidationError(
+                            "Invalid username or password."
+                        )
+                    self.user_cache = user
+                    return cleaned_data
             # Agar username database mein nahi mila,
             # toh respective DoesNotExist exception aayega.
             except (
@@ -221,15 +226,8 @@ class LoginForm(forms.Form):
                     "Invalid username or password."
                 )
 
-            # Entered plain password ko stored hashed password ke saath verify kar rahe hai.
-            if role == "admin":
-                if password != stored_password:
-                    raise forms.ValidationError(
-                        "Invalid username or password."
-                    )
-
-                
-            elif not stored_password or not check_password(
+            # Student, mentor aur admin sabhi passwords secure hash se verify kar rahe hai.
+            if not stored_password or not check_password(
                 password,
                 stored_password
             ):
