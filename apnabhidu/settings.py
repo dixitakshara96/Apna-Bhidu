@@ -75,22 +75,22 @@ WSGI_APPLICATION = 'apnabhidu.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'apnabhidu',
-        'USER': 'root',
-        'PASSWORD': 'anubhav2004',
-        'HOST': 'localhost',
-        'PORT': '3306',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'apnabhidu',
+#         'USER': 'root',
+#         'PASSWORD': 'anubhav2004',
+#         'HOST': 'localhost',
+#         'PORT': '3306',
+#     }
+# }
 
 
 # Password validation
@@ -141,4 +141,4 @@ MAILERS = {
 
 # why did we do this ?
 # yeh aisa isliye kiya taaki url jab likh rhe the toh by-default / aata hai last mai toh usko hatane(avoid) karne ke liye we have did this
-APPEND_SLASH=False
+APPEND_SLASH=True

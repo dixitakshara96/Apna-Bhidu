@@ -100,12 +100,23 @@ def logout(request):
 
 def dashboard(request):
     role = request.session.get('role')
+    # yaha humne pehle username liya hai jisse hum filter kara skate
+    username = request.session.get('username')
+    
 
     if role == "student":
         return render(request,'accounts/student_dashboard.html')
 
     elif role == "mentor":
-        return render(request,'accounts/mentor_dashboard.html')
+        # template ko data dena padta hai: jo naam yahan dictionary mein denge,
+        # wahi naam template ke {% for %} loops mein milenge
+        # yaha ek mentor ko fetch kar rhe hai jisse aage student mai filter karenge
+        # get se primary key hi aati hai toh mentor ki id hi milegi humko jo ki aage filter karegi students ko 
+        mentor = Mentors.objects.get(mentor_name=username)
+        context = {
+            'students' : Students.objects.filter(mentor=mentor)
+        }
+        return render(request,'accounts/mentor_dashboard.html', context)
 
     elif role == "admin":
         # template ko data dena padta hai: jo naam yahan dictionary mein denge,
