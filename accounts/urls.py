@@ -24,7 +24,6 @@ urlpatterns = [
     
     # path('create/student/', views.create_student , name = 'create_student'),
     path('signup/', views.signup , name = 'signup'),
-    path('signup', views.signup , name = 'signup'),
     path('login/', views.login , name = 'login'),
     path('logout/', views.logout , name = 'logout'),
     path('dashboard/', views.dashboard, name = 'dashboard'),

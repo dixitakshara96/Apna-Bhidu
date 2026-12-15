@@ -105,14 +105,18 @@ def dashboard(request):
     
 
     if role == "student":
-        return render(request,'accounts/student_dashboard.html')
+        student = get_object_or_404(Students, stud_name=username)
+        context = {
+            'complaints': Complaint.objects.filter(student=student)
+        }
+        return render(request,'accounts/student_dashboard.html',context)
 
     elif role == "mentor":
         # template ko data dena padta hai: jo naam yahan dictionary mein denge,
         # wahi naam template ke {% for %} loops mein milenge
         # yaha ek mentor ko fetch kar rhe hai jisse aage student mai filter karenge
         # get se primary key hi aati hai toh mentor ki id hi milegi humko jo ki aage filter karegi students ko 
-        mentor = Mentors.objects.get(mentor_name=username)
+        mentor = get_object_or_404(Mentors, mentor_name=username)
         context = {
             'students' : Students.objects.filter(mentor=mentor)
         }
