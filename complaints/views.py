@@ -7,6 +7,10 @@ from .forms import ComplaintForm
 from django.views.decorators.csrf import csrf_exempt
 from .models import Complaint
 
+# Logged-in student ko complaint ke saath associate karne ke liye
+# accounts app ka Students model import kiya hai.
+from accounts.models import Students
+
 
 # STATUS = ['OPEN','CLOSED','IN_PROGRESS','RESOLVED']
 # TRANSITIONS_ALLOWED = {
@@ -26,6 +30,15 @@ def create_complaint(request):
 
     # agar request ka method POST hai (mtlb create karna hai kuch)
     if request.method == "POST" :
+        # Complaint sirf valid logged-in student account se create honi chahiye,
+        # isliye role aur username ki server-side session check lagayi hai.
+        if request.session.get("role") != "student":
+            return JsonResponse({"error": "Only logged-in students can submit complaints"}, status=403)
+
+        username = request.session.get("username")
+        # Session ke username se exact Student record nikal rahe hain.
+        # get_object_or_404 invalid/stale session par clear 404 deta hai.
+        student = get_object_or_404(Students, stud_name=username)
 
         # toh form object banado using ComplaintForm class
         form = ComplaintForm(request.POST) 
@@ -33,7 +46,11 @@ def create_complaint(request):
         # check karo jo form banaya hai wo valid hai, saari fields sahi hai if yes toh save karlo
         if form.is_valid():
             # form.save() works here because we are using ModelForm, not an ordinary Form
-            form.save()
+            # Pehle database save nahi kar rahe kyunki form mein student field nahi hai.
+            # Complaint object mein logged-in student assign karne ke baad hi save kar rahe hain.
+            complaint = form.save(commit=False)
+            complaint.student = student
+            complaint.save()
             # aur batado ki submit hogya hai
             return redirect("complaint_list")
 

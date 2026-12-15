@@ -105,8 +105,13 @@ def dashboard(request):
     
 
     if role == "student":
+        # Student ko session ke username se ek single record ki tarah fetch kar rahe hain.
+        # get_object_or_404 use isliye kiya hai taaki .get() wale lookup ke liye
+        # QuerySet ki wajah se ValueError na aaye aur invalid student par 404 mile.
         student = get_object_or_404(Students, stud_name=username)
         context = {
+            # Template dashboard complaint list ke liye 'complaints' context key expect karta hai.
+            # Single student object se sirf usi student ki complaints filter kar rahe hain.
             'complaints': Complaint.objects.filter(student=student)
         }
         return render(request,'accounts/student_dashboard.html',context)

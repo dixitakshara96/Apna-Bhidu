@@ -10,7 +10,9 @@ class ComplaintForm(forms.ModelForm) :
     class Meta :
         model = Complaint # this line specifies which model this form is connected to
         #fields: Specifies which model fields should appear in the form.
-        fields = ['title', 'description', 'category', 'student',] 
+        # Student field form se hata diya hai kyunki logged-in student ki identity
+        # session se server-side assign honi chahiye; isse user doosra student select nahi kar sakta.
+        fields = ['title', 'description', 'category']
 
 
 
